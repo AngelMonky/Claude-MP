@@ -17,7 +17,7 @@
     "notes": "Day-ahead market prices available at transparency.entsoe.eu"
   },
   "data_files": {
-    "usage_csv": "data/usage/energy_usage.csv",
+    "usage_csv": "data/usage/P1e-2025-3-31-2026-4-1.csv",
     "fixed_rates_csv": "data/rates/netherlands_historical_rates.csv",
     "dynamic_rates_csv": "data/rates/dynamic_rates.csv"
   },

@@ -29,7 +29,22 @@ class EnergyAnalyzer:
         """Load usage and pricing data from CSV files."""
         print("Loading energy usage data...")
         self.usage_df = pd.read_csv(self.config["data_files"]["usage_csv"])
-        self.usage_df["date"] = pd.to_datetime(self.usage_df["date"])
+
+        # Handle P1 smart meter format
+        if "time" in self.usage_df.columns:
+            self.usage_df["date"] = pd.to_datetime(self.usage_df["time"])
+            # P1 format: Import T1 (peak) + Import T2 (off-peak)
+            # Calculate 15-minute consumption changes
+            t1_change = self.usage_df["Import T1 kWh"].diff().fillna(0)
+            t2_change = self.usage_df["Import T2 kWh"].diff().fillna(0)
+            # Convert from cumulative to hourly (multiply by 4 since 15-minute intervals)
+            self.usage_df["usage_kwh"] = (t1_change + t2_change) * 4
+            # Remove negative changes (meter rollover)
+            self.usage_df.loc[self.usage_df["usage_kwh"] < 0, "usage_kwh"] = 0
+        elif "date" in self.usage_df.columns:
+            self.usage_df["date"] = pd.to_datetime(self.usage_df["date"])
+        else:
+            raise ValueError("CSV must contain 'time' (P1 format) or 'date' column")
 
         print("Loading fixed rate data...")
         self.fixed_rates_df = pd.read_csv(self.config["data_files"]["fixed_rates_csv"])
@@ -45,22 +60,40 @@ class EnergyAnalyzer:
         print("\n=== Usage Pattern Analysis ===")
 
         self.usage_df["month"] = self.usage_df["date"].dt.to_period("M")
+        self.usage_df["date_only"] = self.usage_df["date"].dt.date
         self.usage_df["day_of_week"] = self.usage_df["date"].dt.day_name()
         self.usage_df["hour"] = self.usage_df["date"].dt.hour
 
+        # Aggregate to daily totals
+        daily_totals = self.usage_df.groupby("date_only")["usage_kwh"].sum()
         monthly_usage = self.usage_df.groupby("month")["usage_kwh"].agg(["sum", "mean", "std"])
-        daily_usage = self.usage_df.groupby("day_of_week")["usage_kwh"].mean()
+        daily_usage = self.usage_df.groupby("day_of_week")["usage_kwh"].sum() / (365/7)
 
-        print(f"Total Usage: {self.usage_df['usage_kwh'].sum():.2f} kWh")
-        print(f"Average Daily: {self.usage_df['usage_kwh'].mean():.2f} kWh")
-        print(f"Peak Day: {self.usage_df['usage_kwh'].max():.2f} kWh")
-        print(f"Low Day: {self.usage_df['usage_kwh'].min():.2f} kWh")
+        total_kwh = self.usage_df['usage_kwh'].sum()
+        avg_daily = daily_totals.mean()
+        peak_daily = daily_totals.max()
+        low_daily = daily_totals.min()
+
+        print(f"Total Usage: {total_kwh:.2f} kWh")
+        print(f"Average Daily: {avg_daily:.2f} kWh")
+        print(f"Peak Day: {peak_daily:.2f} kWh")
+        print(f"Low Day: {low_daily:.2f} kWh")
+
+        # Convert monthly summary to serializable format
+        monthly_dict = {}
+        for month, row in monthly_usage.iterrows():
+            monthly_dict[str(month)] = {
+                "sum": float(row["sum"]),
+                "mean": float(row["mean"]),
+                "std": float(row["std"])
+            }
 
         self.results["usage_patterns"] = {
-            "total_kwh": float(self.usage_df["usage_kwh"].sum()),
-            "average_daily_kwh": float(self.usage_df["usage_kwh"].mean()),
-            "peak_day_kwh": float(self.usage_df["usage_kwh"].max()),
-            "monthly_summary": monthly_usage.to_dict()
+            "total_kwh": float(total_kwh),
+            "average_daily_kwh": float(avg_daily),
+            "peak_day_kwh": float(peak_daily),
+            "low_day_kwh": float(low_daily),
+            "monthly_summary": monthly_dict
         }
 
         return monthly_usage, daily_usage
