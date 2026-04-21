@@ -1,0 +1,11 @@
+date,hour,rate_per_kwh,notes
+2023-01-01,0,0.0850,Off-peak
+2023-01-01,1,0.0800,Off-peak
+2023-01-01,6,0.0950,Morning ramp
+2023-01-01,12,0.1100,Peak
+2023-01-01,14,0.1350,Peak
+2023-01-01,17,0.1520,Evening peak
+2023-01-01,20,0.1200,Evening transition
+2023-01-01,23,0.0900,Night
+2023-01-02,0,0.0850,Off-peak
+2023-01-02,1,0.0800,Off-peak

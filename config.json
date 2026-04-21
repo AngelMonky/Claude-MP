@@ -1,0 +1,29 @@
+{
+  "analysis": {
+    "location": "Your State/Region",
+    "provider": "Your Utility Company",
+    "currency": "USD",
+    "timezone": "America/Chicago",
+    "analysis_start_date": "2023-01-01",
+    "analysis_end_date": "2024-01-01"
+  },
+  "fixed_pricing": {
+    "rate_per_kwh": 0.12,
+    "notes": "Update with your actual fixed rate"
+  },
+  "dynamic_pricing": {
+    "enabled": true,
+    "data_source": "Your Regional ISO/Market Operator",
+    "notes": "Examples: ERCOT (Texas), ISO-NE (New England), CAISO (California)"
+  },
+  "data_files": {
+    "usage_csv": "data/usage/energy_usage.csv",
+    "fixed_rates_csv": "data/rates/fixed_rates.csv",
+    "dynamic_rates_csv": "data/rates/dynamic_rates.csv"
+  },
+  "output": {
+    "results_dir": "results/",
+    "generate_charts": true,
+    "chart_format": "png"
+  }
+}
