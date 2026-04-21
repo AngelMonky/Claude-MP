@@ -34,11 +34,10 @@ class EnergyAnalyzer:
         if "time" in self.usage_df.columns:
             self.usage_df["date"] = pd.to_datetime(self.usage_df["time"])
             # P1 format: Import T1 (peak) + Import T2 (off-peak)
-            # Calculate 15-minute consumption changes
+            # Calculate 15-minute consumption changes (already in kWh for 15-min period)
             t1_change = self.usage_df["Import T1 kWh"].diff().fillna(0)
             t2_change = self.usage_df["Import T2 kWh"].diff().fillna(0)
-            # Convert from cumulative to hourly (multiply by 4 since 15-minute intervals)
-            self.usage_df["usage_kwh"] = (t1_change + t2_change) * 4
+            self.usage_df["usage_kwh"] = t1_change + t2_change
             # Remove negative changes (meter rollover)
             self.usage_df.loc[self.usage_df["usage_kwh"] < 0, "usage_kwh"] = 0
         elif "date" in self.usage_df.columns:

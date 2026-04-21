@@ -8,8 +8,8 @@
     "analysis_end_date": "2024-12-31"
   },
   "fixed_pricing": {
-    "rate_per_kwh": 0.32,
-    "notes": "Average Dutch household rate 2023-2024"
+    "rate_per_kwh": 0.27,
+    "notes": "Average Dutch household rate 2025-2026"
   },
   "dynamic_pricing": {
     "enabled": false,
