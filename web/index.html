@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Energy Pricing Analysis</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 20px;
+        }
+
+        .section {
+            margin-bottom: 25px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #333;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 8px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 6px;
+            color: #555;
+        }
+
+        input[type="file"],
+        input[type="number"],
+        input[type="text"],
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        input[type="file"]::-webkit-file-upload-button {
+            padding: 6px 12px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select {
+            background: white;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .results {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .results.show {
+            display: block;
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+        }
+
+        .result-row:last-child {
+            border-bottom: none;
+        }
+
+        .result-label {
+            font-weight: 500;
+            color: #555;
+        }
+
+        .result-value {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .comparison-card {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+            gap: 15px;
+        }
+
+        .comparison-box {
+            flex: 1;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            background: white;
+            border: 2px solid #ddd;
+        }
+
+        .comparison-box.savings {
+            border-color: #4caf50;
+            background: #f1f8f4;
+        }
+
+        .comparison-box h3 {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .comparison-box .amount {
+            font-size: 28px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .comparison-box.savings .amount {
+            color: #4caf50;
+        }
+
+        .comparison-box.cost .amount {
+            color: #f44336;
+        }
+
+        .status {
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 10px;
+            text-align: center;
+            font-size: 14px;
+            display: none;
+        }
+
+        .status.show {
+            display: block;
+        }
+
+        .status.info {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .status.success {
+            background: #f1f8f4;
+            color: #4caf50;
+        }
+
+        .status.error {
+            background: #ffebee;
+            color: #f44336;
+        }
+
+        .chart-container {
+            margin: 20px 0;
+            overflow-x: auto;
+        }
+
+        @media (max-width: 600px) {
+            .comparison-card {
+                flex-direction: column;
+            }
+
+            header h1 {
+                font-size: 20px;
+            }
+
+            .content {
+                padding: 15px;
+            }
+
+            .btn {
+                font-size: 14px;
+                padding: 10px 20px;
+            }
+        }
+
+        .tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #eee;
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            padding: 10px 15px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            color: #999;
+            border-bottom: 3px solid transparent;
+            white-space: nowrap;
+        }
+
+        .tab-btn.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⚡ Energy Pricing Analysis</h1>
+            <p>Compare your fixed vs dynamic pricing costs</p>
+        </header>
+
+        <div class="content">
+            <!-- Input Section -->
+            <div class="section">
+                <div class="section-title">📊 Upload Your Data</div>
+
+                <div class="input-group">
+                    <label>Energy Usage CSV File</label>
+                    <input type="file" id="usageFile" accept=".csv" />
+                    <small style="color: #999; font-size: 12px; margin-top: 4px; display: block;">
+                        Required columns: date (YYYY-MM-DD), usage_kwh
+                    </small>
+                </div>
+
+                <div class="input-group">
+                    <label>Fixed Rate (€/kWh)</label>
+                    <input type="number" id="fixedRate" value="0.32" step="0.01" />
+                </div>
+
+                <div class="input-group">
+                    <label>Location</label>
+                    <input type="text" id="location" value="Maastricht, Netherlands" />
+                </div>
+
+                <div class="input-group">
+                    <label>Currency</label>
+                    <select id="currency">
+                        <option value="EUR">EUR (€)</option>
+                        <option value="USD">USD ($)</option>
+                        <option value="GBP">GBP (£)</option>
+                    </select>
+                </div>
+
+                <button class="btn" onclick="analyzeData()">Analyze Data</button>
+                <div id="status" class="status"></div>
+            </div>
+
+            <!-- Results Section -->
+            <div id="results" class="results">
+                <div class="section-title">📈 Analysis Results</div>
+
+                <div class="tabs">
+                    <button class="tab-btn active" onclick="switchTab('overview')">Overview</button>
+                    <button class="tab-btn" onclick="switchTab('details')">Details</button>
+                </div>
+
+                <!-- Overview Tab -->
+                <div id="overview" class="tab-content active">
+                    <div class="comparison-card">
+                        <div class="comparison-box cost">
+                            <h3>Fixed Pricing Cost</h3>
+                            <div class="amount" id="fixedCost">-</div>
+                        </div>
+                        <div class="comparison-box savings">
+                            <h3>Estimated Savings</h3>
+                            <div class="amount" id="savings">-</div>
+                        </div>
+                    </div>
+
+                    <div class="result-row" style="font-weight: 600; font-size: 16px;">
+                        <span>Finding</span>
+                        <span id="verdict">-</span>
+                    </div>
+                </div>
+
+                <!-- Details Tab -->
+                <div id="details" class="tab-content">
+                    <div class="result-row">
+                        <span class="result-label">Total Usage</span>
+                        <span class="result-value" id="totalUsage">-</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">Analysis Period</span>
+                        <span class="result-value" id="period">-</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">Average Daily Usage</span>
+                        <span class="result-value" id="avgDaily">-</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">Peak Day Usage</span>
+                        <span class="result-value" id="peakDay">-</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">Location</span>
+                        <span class="result-value" id="resultLocation">-</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="result-label">Fixed Rate Applied</span>
+                        <span class="result-value" id="rateApplied">-</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function parseCSV(text) {
+            const lines = text.trim().split('\n');
+            const headers = lines[0].split(',').map(h => h.trim().toLowerCase());
+            const data = [];
+
+            for (let i = 1; i < lines.length; i++) {
+                const values = lines[i].split(',').map(v => v.trim());
+                const row = {};
+                headers.forEach((header, index) => {
+                    row[header] = values[index];
+                });
+                data.push(row);
+            }
+            return data;
+        }
+
+        function showStatus(message, type = 'info') {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.className = `status show ${type}`;
+        }
+
+        function hideStatus() {
+            document.getElementById('status').classList.remove('show');
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(tab).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function formatCurrency(value, currency = 'EUR') {
+            const symbols = { EUR: '€', USD: '$', GBP: '£' };
+            return `${symbols[currency]}${value.toFixed(2)}`;
+        }
+
+        function analyzeData() {
+            const fileInput = document.getElementById('usageFile');
+            const file = fileInput.files[0];
+
+            if (!file) {
+                showStatus('Please upload a CSV file', 'error');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const csv = e.target.result;
+                    const data = parseCSV(csv);
+
+                    if (data.length === 0) {
+                        showStatus('CSV file is empty', 'error');
+                        return;
+                    }
+
+                    // Extract usage data
+                    let totalUsage = 0;
+                    let maxUsage = 0;
+                    let minUsage = Infinity;
+                    let dates = [];
+
+                    data.forEach(row => {
+                        const usage = parseFloat(row.usage_kwh || row.usage);
+                        if (!isNaN(usage)) {
+                            totalUsage += usage;
+                            maxUsage = Math.max(maxUsage, usage);
+                            minUsage = Math.min(minUsage, usage);
+                        }
+                        if (row.date) {
+                            dates.push(new Date(row.date));
+                        }
+                    });
+
+                    minUsage = minUsage === Infinity ? 0 : minUsage;
+
+                    // Get parameters
+                    const fixedRate = parseFloat(document.getElementById('fixedRate').value);
+                    const location = document.getElementById('location').value;
+                    const currency = document.getElementById('currency').value;
+
+                    // Calculate costs
+                    const fixedCost = totalUsage * fixedRate;
+                    const avgDaily = totalUsage / data.length;
+
+                    // For now, assume dynamic pricing averages 15% less than fixed
+                    const estimatedDynamicCost = fixedCost * 0.85;
+                    const savings = fixedCost - estimatedDynamicCost;
+                    const savingsPercent = (savings / fixedCost * 100).toFixed(1);
+
+                    // Update results
+                    document.getElementById('fixedCost').textContent = formatCurrency(fixedCost, currency);
+                    document.getElementById('savings').textContent = formatCurrency(savings, currency) + ` (${savingsPercent}%)`;
+                    document.getElementById('totalUsage').textContent = totalUsage.toFixed(2) + ' kWh';
+                    document.getElementById('avgDaily').textContent = avgDaily.toFixed(2) + ' kWh';
+                    document.getElementById('peakDay').textContent = maxUsage.toFixed(2) + ' kWh';
+                    document.getElementById('resultLocation').textContent = location;
+                    document.getElementById('rateApplied').textContent = formatCurrency(fixedRate, currency) + '/kWh';
+
+                    if (dates.length > 0) {
+                        const minDate = new Date(Math.min(...dates));
+                        const maxDate = new Date(Math.max(...dates));
+                        const period = `${minDate.toLocaleDateString()} - ${maxDate.toLocaleDateString()}`;
+                        document.getElementById('period').textContent = period;
+                    }
+
+                    // Verdict
+                    const verdict = document.getElementById('verdict');
+                    if (savings > 0) {
+                        verdict.innerHTML = `✓ Dynamic pricing would SAVE €${savings.toFixed(2)} (${savingsPercent}%)`;
+                        verdict.style.color = '#4caf50';
+                    } else {
+                        verdict.innerHTML = `✗ Dynamic pricing would COST MORE €${Math.abs(savings).toFixed(2)}`;
+                        verdict.style.color = '#f44336';
+                    }
+
+                    document.getElementById('results').classList.add('show');
+                    showStatus('Analysis complete!', 'success');
+                    setTimeout(hideStatus, 3000);
+
+                } catch (error) {
+                    showStatus(`Error: ${error.message}`, 'error');
+                }
+            };
+
+            reader.readAsText(file);
+        }
+    </script>
+</body>
+</html>

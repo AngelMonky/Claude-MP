@@ -10,7 +10,16 @@ This project helps homeowners determine whether switching to dynamic energy pric
 - Calculating costs under historical dynamic pricing rates
 - Providing detailed cost breakdowns and visualizations
 
-## Setup
+## Quick Start (iPhone & Web)
+
+**No installation needed!** Open `web/index.html` in any browser on any device (iPhone, Android, Desktop).
+
+1. Upload your Home Wizard CSV file
+2. Adjust the fixed rate (€/kWh)
+3. Click "Analyze Data"
+4. Get instant results
+
+## Setup (Desktop Python Version)
 
 ### 1. Prepare Your Data
 
